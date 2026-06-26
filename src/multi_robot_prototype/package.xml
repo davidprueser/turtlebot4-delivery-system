@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>multi_robot_prototype</name>
+  <version>0.0.0</version>
+  <description>Prototype for a package delivering system for two trutlebot4s.</description>
+  <maintainer email="david@pruesernet.de">David Prueser</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <!-- Build dependencies -->
+  <depend>rclcpp</depend>
+  <depend>std_msgs</depend>
+  <depend>behaviortree_cpp</depend>
+  <depend>behaviortree_ros2</depend>
+  <depend>nav2_msgs</depend>
+  <depend>irobot_create_msgs</depend>
+  <exec_depend>ament_index_cpp</exec_depend>
+
+  <!-- Test dependencies, if you add tests later -->
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_lint_common</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

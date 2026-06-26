@@ -1,0 +1,17 @@
+<root BTCPP_format="4">
+  <BehaviorTree ID="TestFailedDelivery">
+    <Repeat num_cycles="10">
+      <Sequence name="FailedDeliveryTest">
+        <Fallback name="TryDeliveryOrFail">
+          <NavigateToPose namespace="{namespace}" x="0" y="5" yaw="0.0"/>
+          <Sequence name="HandleFailure">
+            <Notify namespace="{namespace}" reason="delivery failed"/>
+            <NavigateToPose namespace="{namespace}" x="{current_pose_x}" y="{current_pose_y}" yaw="{current_pose_yaw}"/>
+            <Dock namespace="{namespace}"/>
+          </Sequence>
+        </Fallback>
+      </Sequence>
+    </Repeat>
+  </BehaviorTree>
+</root>
+

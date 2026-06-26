@@ -1,0 +1,23 @@
+<root BTCPP_format="4">
+  <BehaviorTree ID="TestDocking">
+    <Repeat num_cycles="10">
+      <Sequence name="DockingTest">
+        <Fallback name="MaybeUndock">
+          <Inverter>
+            <CheckDockStatus namespace="{namespace}"/>
+          </Inverter>
+          <Fallback>
+            <Undock namespace="{namespace}"/>
+            <Notify namespace="{namespace}" reason="Undocking failed"/>
+          </Fallback>
+        </Fallback>
+        <Fallback>
+          <Dock namespace="{namespace}"/>
+          <Notify namespace="{namespace}" reason="docking failed"/>
+        </Fallback>
+        <SetStatus namespace="{namespace}" status="docking_cycle_completed"/>
+      </Sequence>
+    </Repeat>
+  </BehaviorTree>
+</root>
+

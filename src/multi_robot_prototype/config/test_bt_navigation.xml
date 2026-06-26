@@ -1,0 +1,17 @@
+<root BTCPP_format="4">
+  <BehaviorTree ID="TestNavigation">
+    <Repeat num_cycles="5">
+      <Sequence name="NavigationTest">
+        <Fallback>
+          <NavigateToPose namespace="{namespace}" x="-0.4" y="1.25" yaw="0.0"/>
+          <Notify namespace="{namespace}" reason="Navigating failed"/>
+        </Fallback>
+        <Fallback>
+          <NavigateToPose namespace="{namespace}" x="0.4" y="-1.46" yaw="0.0"/>
+          <Notify namespace="{namespace}" reason="Navigating failed"/>
+        </Fallback>
+      </Sequence>
+    </Repeat>
+  </BehaviorTree>
+</root>
+

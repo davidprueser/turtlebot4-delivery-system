@@ -1,0 +1,16 @@
+<root BTCPP_format="4">
+    <BehaviorTree ID="TestRequestReceivedFromWebInterface">
+        <Repeat num_cycles="10">
+            <Sequence name="RequestReceptionTest">
+                <SetStatus namespace="{namespace}" status="waiting"/>
+                <RobotAvailable namespace="{namespace}"/>
+                <HasRequest namespace="{namespace}" x="{sender_x}" y="{sender_y}" yaw="{sender_yaw}"/>
+                <Notify namespace="{namespace}" reason="Robot has received a Request from the web interface"/>
+                <ForceFailure>
+                    <SetStatus namespace="{namespace}" status="delivering"/>
+                </ForceFailure>
+            </Sequence>
+        </Repeat>
+    </BehaviorTree>
+</root>
+

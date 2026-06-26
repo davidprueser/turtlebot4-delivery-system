@@ -1,0 +1,19 @@
+<root BTCPP_format="4">
+  <BehaviorTree ID="TestObstacleDetection">
+    <Repeat num_cycles="10">
+      <Sequence name="ObstacleTest">
+        <HasRequest namespace="{namespace}" x="{goal_x}" y="{goal_y}" yaw="{goal_yaw}"/>
+        <Undock namespace="{namespace}"/>
+        <Fallback name="NavigateOrFail">
+          <NavigateToPose namespace="{namespace}" x="{goal_x}" y="{goal_y}" yaw="{goal_yaw}"/>
+          <Sequence name="HandleBlockedPath">
+            <Notify namespace="{namespace}" reason="path blocked by obstacle"/>
+            <SetStatus namespace="{namespace}" status="navigation_failed"/>
+          </Sequence>
+        </Fallback>
+        <Dock namespace="{namespace}"/>
+      </Sequence>
+    </Repeat>
+  </BehaviorTree>
+</root>
+

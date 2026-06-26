@@ -1,0 +1,74 @@
+<root BTCPP_format="4" >
+    <BehaviorTree ID="MainTree">
+        <Repeat num_cycles="2">
+            <Sequence name="DeliverPackage">
+<!--                check if docked, if not, try to dock-->
+                <Fallback name="DockIfUndocked">
+                    <CheckDockStatus namespace="{namespace}"/>
+                    <Dock namespace="{namespace}"/>
+                </Fallback>
+<!--            Initial status, robot waiting for task-->
+                <SetStatus namespace="{namespace}" status="waiting"/>
+<!--            Check if robot is available and set priority-->
+                <RobotAvailable namespace="{namespace}"/>
+<!--            if undocking fails, human support is needed-->
+                <Fallback>
+                    <Undock namespace="{namespace}"/>
+                    <ForceFailure>
+                        <Notify namespace="{namespace}" reason="Undocking failed!"/>
+                    </ForceFailure>
+                </Fallback>
+                <Localize namespace="{namespace}" x="{undocked_pose_x}" y="{undocked_pose_y}" yaw="{undocked_pose_yaw}" orientation_z="{undocked_pose_ori_z}" orientation_w="{undocked_pose_ori_w}"/>
+<!--            Check if there is a request for this robot-->
+                <HasRequest namespace="{namespace}" x="{sender_x}" y="{sender_y}" yaw="{sender_yaw}"/>
+<!--            Set status to delivering and undock-->
+                <SetStatus namespace="{namespace}" status="delivering"/>
+
+<!--            Try Navigating to Sender, dock and set status to waiting-->
+                <Fallback name="TryToGetToSender">
+                    <NavigateToPose namespace="{namespace}" x="{sender_x}" y="{sender_y}" yaw="{sender_yaw}"/>
+<!--                if navigation to sender fails, try to dock and wait for new request-->
+                    <Sequence>
+                        <Notify namespace="{namespace}" reason="Navigation to sender location failed, returning to dock and waiting for new request"/>
+                        <Fallback>
+                            <NavigateToPose namespace="{namespace}" x="{current_pose_x}" y="{current_pose_y}" yaw="{current_pose_yaw}"/>
+                            <Notify namespace="{namespace}" reason="Navigation to initial docking pose failed too, human intervention is needed. Please help me!"/>
+                        </Fallback>
+<!--                        Force Failure to return to the beginning of the tree-->
+                        <ForceFailure>
+                            <Dock namespace="{namespace}"/>
+                        </ForceFailure>
+                    </Sequence>
+                </Fallback>
+<!--            Sequence for picking up package and navigating to receiver-->
+                <Sequence>
+                    <HasReceiverLocation x="{receiver_x}" y="{receiver_y}" yaw="{receiver_yaw}"/>
+                    <Fallback name="Maybe Navigate">
+                        <NavigateToPose namespace="{namespace}" x="{receiver_x}" y="{receiver_y}" yaw="{receiver_yaw}"/>
+                        <Sequence>
+                            <Notify namespace="{namespace}" reason="Navigation to receiver location failed, returning to dock and waiting for new request"/>
+                            <Fallback>
+                                <NavigateToPose namespace="{namespace}" x="{current_pose_x}" y="{current_pose_y}" yaw="{current_pose_yaw}"/>
+                                <Notify namespace="{namespace}" reason="Navigation to initial docking pose failed too, human intervention is needed. Please pick me up and place me in front of my docking station!"/>
+                            </Fallback>
+<!--                            Force Failure to return to the beginning of the tree-->
+                            <ForceFailure>
+                                <Dock namespace="{namespace}"/>
+                            </ForceFailure>
+                        </Sequence>
+                    </Fallback>
+                </Sequence>
+<!--            Sequence for validating delivery, returning to dock and setting status to waiting-->
+                <ValidateDelivery/>
+                <Fallback>
+                    <NavigateToPose namespace="{namespace}" x="{current_pose_x}" y="{current_pose_y}" yaw="{current_pose_yaw}"/>
+                    <Notify namespace="{namespace}" reason="Navigation to initial docking pose failed, human intervention is needed. Please pick me up and place me in front of my docking station!"/>
+                </Fallback>
+<!--                Force Failure to return to the beginning of the tree-->
+                <ForceFailure>
+                    <Dock namespace="{namespace}"/>
+                </ForceFailure>
+            </Sequence>
+        </Repeat>
+    </BehaviorTree>
+</root>
